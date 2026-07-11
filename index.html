@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0d16">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/styles.css">
+    <title>Zeta</title>
+</head>
+<body>
+    <div id="toast" class="toast"></div>
+
+    <div id="autonomia-overlay" class="autonomia-overlay oculto" role="dialog" aria-modal="true" aria-labelledby="autonomia-overlay-titulo">
+        <div class="autonomia-carga cristal">
+            <div class="autonomia-orbita" aria-hidden="true">
+                <i></i><i></i><i></i>
+                <div class="autonomia-nucleo">🎤</div>
+            </div>
+            <h2 id="autonomia-overlay-titulo">Activando Libre albedrío</h2>
+            <p id="autonomia-overlay-texto">Preparando el micrófono del dispositivo…</p>
+            <div class="autonomia-linea-carga"><i></i></div>
+            <button id="cancelar-activacion-autonomia" class="boton-secundario" type="button">Cancelar</button>
+        </div>
+    </div>
+
+    <section id="pantalla-acceso" class="pantalla-acceso">
+        <div class="tarjeta-acceso cristal">
+            <div class="marca-grande avatar-configurable"><span class="avatar-emoji">🐱</span></div>
+            <h1>ZETA</h1>
+            <p id="subtitulo-acceso">Asistente personal local</p>
+            <div class="pestanas-acceso">
+                <button id="tab-login" class="activo" type="button">Iniciar sesión</button>
+                <button id="tab-registro" type="button">Registrarse</button>
+            </div>
+            <form id="form-login" class="formulario-acceso">
+                <label>Usuario<input id="login-usuario" required autocomplete="username"></label>
+                <label>Contraseña<input id="login-contrasena" type="password" required autocomplete="current-password"></label>
+                <button class="boton-principal" type="submit">Entrar</button>
+            </form>
+            <form id="form-registro" class="formulario-acceso oculto">
+                <label>Nombre<input id="registro-nombre" required autocomplete="name"></label>
+                <label>Usuario<input id="registro-usuario" required autocomplete="username"></label>
+                <label>Contraseña<input id="registro-contrasena" type="password" required autocomplete="new-password"></label>
+                <label>Repetir contraseña<input id="registro-confirmar" type="password" required autocomplete="new-password"></label>
+                <button id="boton-crear-cuenta" class="boton-principal" type="submit">Crear cuenta</button>
+                <small id="aviso-dispositivo-registro" class="texto-suave"></small>
+            </form>
+            <div id="error-acceso" class="error"></div>
+        </div>
+    </section>
+
+    <section id="pantalla-registro-facial" class="pantalla-acceso oculto">
+        <div class="tarjeta-acceso tarjeta-registro-facial cristal">
+            <div class="marca-grande"><span>📷</span></div>
+            <h1>REGISTRO FACIAL</h1>
+            <p>Zeta necesita 12 fotografías para reconocerte. Las imágenes quedan guardadas localmente.</p>
+            <div class="captura-facial">
+                <video id="video-registro-facial" autoplay playsinline muted></video>
+                <canvas id="canvas-registro-facial" class="oculto"></canvas>
+                <div id="sin-camara-registro" class="sin-camara-registro">Pulsa “Usar cámara” o toma las fotos manualmente.</div>
+            </div>
+            <strong id="instruccion-registro-facial">Mira de frente y procura tener buena iluminación.</strong>
+            <div class="progreso-facial"><i id="barra-registro-facial"></i></div>
+            <div id="contador-registro-facial" class="contador-fotos">0 de 12 fotografías</div>
+            <div id="marcadores-registro-facial" class="marcadores-fotos"></div>
+            <div class="acciones-registro-facial">
+                <button id="iniciar-captura-facial" class="boton-principal" type="button">Usar cámara y tomar 12 fotos</button>
+                <label class="boton-secundario selector-foto">Tomar una foto manual<input id="foto-facial-manual" type="file" accept="image/*" capture="user" hidden></label>
+                <label class="boton-secundario selector-foto">Elegir varias fotos<input id="fotos-faciales-archivo" type="file" accept="image/*" multiple hidden></label>
+                <button id="reiniciar-fotos-faciales" class="boton-secundario" type="button">Reiniciar fotos</button>
+                <button id="enviar-fotos-faciales" class="boton-principal" type="button" disabled>Guardar registro facial</button>
+                <button id="omitir-registro-facial" class="boton-secundario" type="button">Omitir: usaré Zeta solo desde la web</button>
+            </div>
+            <div id="error-registro-facial" class="error"></div>
+            <small class="texto-suave">Debe aparecer solamente tu rostro. Las fotos oscuras o con varias personas serán rechazadas.</small>
+            <small class="aviso-solo-web">Si omites este paso podrás usar el chat, la memoria y las demás funciones web, pero la cámara física de Zeta no podrá reconocerte hasta que registres tu rostro desde Ajustes.</small>
+        </div>
+    </section>
+
+    <div id="aplicacion" class="aplicacion oculto">
+        <aside id="barra-lateral" class="barra-lateral">
+            <div class="marca-lateral">
+                <button class="logo-lateral avatar-configurable" data-seccion="inicio" title="Zeta"><span class="avatar-emoji">🐱</span></button>
+                <div class="marca-texto"><strong>Zeta</strong><small>Panel local</small></div>
+                <button id="cerrar-menu-movil" class="boton-icono cerrar-menu-movil" type="button">✕</button>
+            </div>
+
+            <nav id="menu-principal">
+                <p class="grupo-menu">Principal</p>
+                <button class="boton-menu activo" data-seccion="inicio" title="Inicio"><i>⌂</i><span>Inicio</span></button>
+                <button class="boton-menu" data-seccion="chat" title="Chat"><i>💬</i><span>Chat</span></button>
+
+                <p class="grupo-menu permiso-usuario">Mi espacio</p>
+                <button class="boton-menu permiso-usuario" data-seccion="memoria" title="Memoria"><i>🧠</i><span>Memoria</span></button>
+                <button class="boton-menu permiso-usuario" data-seccion="archivos" title="Archivos"><i>📎</i><span>Archivos</span></button>
+
+                <p class="grupo-menu solo-admin">Administración</p>
+                <button class="boton-menu solo-admin" data-seccion="camara" title="Cámara"><i>📷</i><span>Cámara</span></button>
+                <button class="boton-menu solo-admin" data-seccion="remoto" title="Control remoto"><i>🖥️</i><span>Control remoto</span></button>
+                <button class="boton-menu solo-admin" data-seccion="rostros" title="Rostros"><i>🙂</i><span>Rostros</span></button>
+                <button class="boton-menu solo-admin" data-seccion="usuarios" title="Usuarios"><i>👥</i><span>Usuarios</span></button>
+                <button class="boton-menu solo-admin" data-seccion="sistema" title="Sistema"><i>⚡</i><span>Sistema</span></button>
+                <button id="boton-notificaciones" class="boton-menu solo-admin" data-seccion="notificaciones" title="Notificaciones"><i>🔔</i><span>Notificaciones</span><b id="contador-notificaciones" class="contador oculto">0</b></button>
+            </nav>
+
+            <div class="pie-lateral">
+                <button class="boton-menu" data-seccion="configuracion" title="Ajustes"><i>⚙️</i><span>Ajustes</span></button>
+                <button id="perfil-lateral" class="perfil-lateral" data-seccion="perfil">JQ</button>
+            </div>
+        </aside>
+        <div id="fondo-menu-movil" class="fondo-menu-movil oculto"></div>
+
+        <main class="contenido">
+            <header class="barra-superior cristal">
+                <div class="cabecera-izquierda">
+                    <button id="abrir-menu-movil" class="boton-icono abrir-menu-movil" type="button" title="Abrir menú">☰</button>
+                    <div><h2 id="titulo-seccion">Inicio</h2><span id="estado-conexion" class="estado-conexion">● Zeta conectada</span></div>
+                </div>
+                <div class="acciones-superiores">
+                    <button id="autonomia-indicador-global" class="autonomia-indicador-global oculto" type="button" title="Ir al modo autónomo">
+                        <span class="autonomia-punto"></span><span>Libre albedrío activo</span>
+                    </button>
+                    <button id="boton-instalar" class="boton-secundario oculto">Instalar app</button>
+                    <button id="boton-actualizar" class="boton-icono" title="Actualizar">↻</button>
+                </div>
+            </header>
+
+            <section id="seccion-inicio" class="seccion activa">
+                <div class="hero">
+                    <div class="avatar-hero avatar-configurable"><span class="avatar-emoji">🐱</span></div>
+                    <div><h1>Panel de Zeta</h1><p>Control local, privado y permanente.</p></div>
+                </div>
+                <div class="rejilla-metricas">
+                    <article class="tarjeta cristal solo-admin"><small>CPU</small><strong id="metrica-cpu">--%</strong><div class="barra"><i id="barra-cpu"></i></div></article>
+                    <article class="tarjeta cristal solo-admin"><small>RAM</small><strong id="metrica-ram">--%</strong><div class="barra"><i id="barra-ram"></i></div></article>
+                    <article class="tarjeta cristal solo-admin"><small>Disco F libre</small><strong id="metrica-disco">-- GB</strong><div class="barra"><i id="barra-disco"></i></div></article>
+                    <article class="tarjeta cristal solo-admin"><small>Personas conocidas</small><strong id="metrica-rostros">0</strong></article>
+                    <article class="tarjeta cristal solo-admin"><small>Usuarios</small><strong id="metrica-usuarios">0</strong></article>
+                    <article class="tarjeta cristal"><small>Mis recuerdos</small><strong id="metrica-recuerdos">0</strong></article>
+                </div>
+                <article class="tarjeta tarjeta-ancha cristal solo-admin"><h3>Zeta está viendo</h3><div id="personas-visibles" class="chips"><span class="texto-suave">No veo a nadie.</span></div></article>
+                <article class="tarjeta tarjeta-ancha cristal"><h3>Accesos rápidos</h3><div class="botones-rapidos"><button data-ir="chat">Nuevo chat</button><button class="permiso-usuario" data-ir="memoria">Mis recuerdos</button><button class="solo-admin" data-ir="camara">Ver cámara</button><button class="solo-admin" data-ir="remoto">Control remoto</button><button data-ir="configuracion">Ajustes</button></div></article>
+            </section>
+
+            <section id="seccion-chat" class="seccion seccion-chat">
+                <div class="chat-layout">
+                    <aside id="historial-chat" class="historial-chat">
+                        <div class="historial-cabecera-movil"><strong>Mis chats</strong><button id="cerrar-historial-movil" class="boton-icono">✕</button></div>
+                        <button id="nuevo-chat" class="boton-principal">＋ Nuevo chat</button>
+                        <input id="buscar-chats" class="buscar-chats" type="search" placeholder="Buscar conversaciones...">
+                        <div id="lista-chats" class="lista-chats"></div>
+                    </aside>
+                    <div id="fondo-historial-movil" class="fondo-modal oculto"></div>
+                    <div class="panel-chat">
+                        <div id="cabecera-chat" class="cabecera-chat cristal">
+                            <button id="abrir-historial-movil" class="boton-icono solo-movil" title="Historial">☰</button>
+                            <strong id="titulo-chat">Nuevo chat</strong>
+                            <div class="acciones-chat-cabecera">
+                                <button id="renombrar-chat" class="boton-secundario pequeno" type="button">Renombrar</button>
+                                <button id="exportar-chat-txt" class="boton-secundario pequeno" type="button">TXT</button>
+                                <button id="exportar-chat-pdf" class="boton-secundario pequeno" type="button">PDF</button>
+                                <button id="eliminar-chat" class="boton-peligro pequeno" type="button">Eliminar</button>
+                            </div>
+                        </div>
+                        <div id="mensajes-chat" class="mensajes-chat"></div>
+                        <div id="adjuntos-chat" class="adjuntos-chat"></div>
+                        <div id="panel-autonomia-voz" class="panel-autonomia-voz cristal oculto">
+                            <div class="autonomia-micro-activo" aria-hidden="true"><span>🎤</span><i></i><i></i><i></i></div>
+                            <div class="autonomia-voz-textos">
+                                <strong id="autonomia-estado-voz">Escuchando…</strong>
+                                <small id="autonomia-transcripcion">Habla con naturalidad. Zeta responderá por voz.</small>
+                            </div>
+                            <button id="desactivar-autonomia-chat" class="boton-peligro" type="button">Desactivar</button>
+                        </div>
+                        <form id="form-chat" class="form-chat cristal">
+                            <label class="boton-icono archivo" title="Adjuntar archivo">📎<input id="archivo-chat" type="file" hidden></label>
+                            <button id="boton-microfono-web" class="boton-icono" type="button" title="Dictar">🎤</button>
+                            <textarea id="entrada-chat" rows="1" placeholder="Escribe a Zeta..."></textarea>
+                            <button id="detener-chat" class="boton-peligro boton-detener-chat oculto" type="button" title="Detener respuesta">■</button>
+                            <button id="enviar-chat" class="boton-enviar" type="submit">➤</button>
+                        </form>
+                        <label class="opcion-voz"><input id="leer-respuestas" type="checkbox" checked> Leer respuestas en este dispositivo</label>
+                    </div>
+                </div>
+            </section>
+
+            <section id="seccion-memoria" class="seccion">
+                <div class="encabezado-seccion"><div><h3>Memoria personal</h3><p>Controla exactamente lo que Zeta recuerda de tu cuenta.</p></div></div>
+                <form id="form-recuerdo" class="formulario-horizontal tarjeta cristal"><input id="recuerdo-clave" placeholder="Dato, por ejemplo: color favorito" required><input id="recuerdo-valor" placeholder="Valor, por ejemplo: azul" required><button class="boton-principal">Guardar</button></form>
+                <div id="lista-recuerdos" class="lista-tarjetas"></div>
+            </section>
+
+            <section id="seccion-archivos" class="seccion">
+                <div class="encabezado-seccion"><div><h3>Biblioteca de archivos</h3><p>Documentos privados de tu cuenta. Los PDF incluyen referencias por página.</p></div></div>
+                <label class="zona-subida tarjeta cristal">Arrastra o selecciona un archivo<input id="subida-archivo" type="file"></label>
+                <div id="lista-archivos" class="lista-tarjetas"></div>
+            </section>
+
+            <section id="seccion-camara" class="seccion">
+                <div class="encabezado-seccion"><div><h3>Cámara en vivo</h3><p>Solo visible para administradores. La transmisión se indica claramente.</p></div><span class="chip indicador-privacidad">● Cámara transmitiendo</span></div>
+                <div class="tarjeta camara-contenedor cristal"><img id="stream-camara" alt="Transmisión de la cámara"><div id="camara-sin-senal">La cámara todavía no está enviando video.</div></div>
+            </section>
+
+            <section id="seccion-remoto" class="seccion solo-admin">
+                <div class="encabezado-seccion">
+                    <div><h3>Control remoto del monitor</h3><p>Mira y controla el escritorio del PC desde el teléfono. La sesión requiere volver a escribir la contraseña de administrador y expira automáticamente.</p></div>
+                    <span id="remoto-estado-chip" class="chip chip-inactivo">Desactivado</span>
+                </div>
+
+                <div id="remoto-panel-activar" class="remoto-inicio">
+                    <article class="tarjeta cristal remoto-seguridad">
+                        <div class="icono-grande">🛡️</div>
+                        <div>
+                            <h3>Conexión protegida</h3>
+                            <p class="texto-suave">Solo las cuentas administradoras pueden activar esta función. Úsala únicamente dentro de tu WiFi privado. En el PC aparecerá un aviso rojo con un botón para detenerla de inmediato.</p>
+                        </div>
+                    </article>
+                    <form id="form-activar-remoto" class="tarjeta cristal formulario-remoto">
+                        <label>Contraseña de administrador<input id="remoto-contrasena" type="password" autocomplete="current-password" required></label>
+                        <label>Duración<select id="remoto-duracion"><option value="5">5 minutos</option><option value="10" selected>10 minutos</option><option value="15">15 minutos</option><option value="30">30 minutos</option></select></label>
+                        <label class="check"><input id="remoto-solo-lectura" type="checkbox"> Solo mirar, sin controlar</label>
+                        <button id="activar-remoto" class="boton-principal" type="submit">Activar control remoto</button>
+                        <small id="remoto-error" class="error"></small>
+                    </form>
+                </div>
+
+                <div id="remoto-panel-control" class="remoto-control oculto">
+                    <div class="remoto-barra cristal">
+                        <div><strong id="remoto-modo-texto">Control habilitado</strong><small id="remoto-tiempo">00:00 restantes</small></div>
+                        <div class="remoto-acciones-superiores">
+                            <button id="remoto-pantalla-completa" class="boton-secundario" type="button">Pantalla completa</button>
+                            <button id="remoto-desactivar" class="boton-peligro" type="button">Terminar conexión</button>
+                        </div>
+                    </div>
+
+                    <div id="remoto-pantalla" class="remoto-pantalla cristal" tabindex="0">
+                        <img id="remoto-stream" alt="Monitor remoto">
+                        <div id="remoto-sin-senal" class="remoto-sin-senal">Esperando imagen del monitor…</div>
+                    </div>
+
+                    <div id="remoto-controles" class="remoto-controles">
+                        <article class="tarjeta cristal">
+                            <h3>Ratón</h3>
+                            <div class="fila-botones">
+                                <button data-remoto-boton="left" class="boton-secundario remoto-boton-activo">Clic izquierdo</button>
+                                <button data-remoto-boton="right" class="boton-secundario">Clic derecho</button>
+                                <button id="remoto-doble-clic" class="boton-secundario">Doble clic</button>
+                                <button id="remoto-scroll-arriba" class="boton-secundario">▲ Desplazar</button>
+                                <button id="remoto-scroll-abajo" class="boton-secundario">▼ Desplazar</button>
+                            </div>
+                            <small class="texto-suave">Toca la pantalla para hacer clic. Arrastra el dedo para mover el puntero.</small>
+                        </article>
+
+                        <article class="tarjeta cristal">
+                            <h3>Teclado</h3>
+                            <form id="form-remoto-texto" class="formulario-remoto-texto">
+                                <input id="remoto-texto" maxlength="1000" placeholder="Escribe texto en el PC…">
+                                <button class="boton-principal" type="submit">Enviar texto</button>
+                            </form>
+                            <div class="fila-botones teclas-especiales">
+                                <button data-remoto-tecla="enter">Enter</button>
+                                <button data-remoto-tecla="backspace">Borrar</button>
+                                <button data-remoto-tecla="tab">Tab</button>
+                                <button data-remoto-tecla="esc">Esc</button>
+                                <button data-remoto-tecla="left">←</button>
+                                <button data-remoto-tecla="up">↑</button>
+                                <button data-remoto-tecla="down">↓</button>
+                                <button data-remoto-tecla="right">→</button>
+                                <button data-remoto-atajo="ctrl,a">Ctrl+A</button>
+                                <button data-remoto-atajo="ctrl,c">Ctrl+C</button>
+                                <button data-remoto-atajo="ctrl,v">Ctrl+V</button>
+                                <button data-remoto-atajo="alt,tab">Alt+Tab</button>
+                            </div>
+                        </article>
+                    </div>
+                    <p class="aviso-remoto">Mientras esta sección esté activa, cualquier movimiento o tecla enviado desde el teléfono afectará directamente al computador.</p>
+                </div>
+            </section>
+
+            <section id="seccion-rostros" class="seccion">
+                <div class="encabezado-seccion"><div><h3>Personas registradas</h3><p>Consulta fotos, última aparición, reentrena o elimina identidades.</p></div></div>
+                <div id="lista-rostros" class="rejilla-rostros"></div>
+            </section>
+
+            <section id="seccion-sistema" class="seccion solo-admin">
+                <div class="encabezado-seccion"><div><h3>Diagnóstico y control</h3><p>Estado de los servicios, copias de seguridad y herramientas del computador.</p></div><button id="crear-respaldo" class="boton-principal" type="button">Crear copia ahora</button></div>
+                <div class="rejilla-diagnostico">
+                    <article class="tarjeta cristal"><small>Ollama</small><strong id="diag-ollama">Comprobando...</strong></article>
+                    <article class="tarjeta cristal"><small>Cámara</small><strong id="diag-camara">Comprobando...</strong></article>
+                    <article class="tarjeta cristal"><small>Micrófono</small><strong id="diag-microfono">Comprobando...</strong></article>
+                    <article class="tarjeta cristal"><small>Control remoto</small><strong id="diag-remoto">Inactivo</strong></article>
+                    <article class="tarjeta cristal"><small>Última copia</small><strong id="diag-respaldo">Sin copias</strong></article>
+                    <article class="tarjeta cristal"><small>Último error</small><strong id="diag-error">Ninguno</strong></article>
+                </div>
+                <div class="tarjeta botones-rapidos cristal"><button data-programa="abre la calculadora">Calculadora</button><button data-programa="abre el bloc de notas">Bloc de notas</button><button data-programa="abre el explorador de archivos">Explorador</button><button data-programa="abre la configuracion">Configuración</button></div>
+                <div class="tarjeta controles-volumen cristal"><h3>Volumen</h3><button data-volumen="bajar">🔉 Bajar</button><button data-volumen="subir">🔊 Subir</button><button data-volumen="silenciar">🔇 Silenciar</button></div>
+                <div class="tarjeta energia cristal"><h3>Energía</h3><button id="reiniciar-pc" class="boton-advertencia">Reiniciar</button><button id="apagar-pc" class="boton-peligro">Apagar</button><button id="cancelar-energia" class="boton-secundario">Cancelar acción</button></div>
+                <article class="tarjeta tarjeta-ancha cristal"><h3>Procesos con mayor uso de memoria</h3><div id="lista-procesos" class="tabla"></div></article>
+            </section>
+
+            <section id="seccion-usuarios" class="seccion">
+                <div class="encabezado-seccion"><div><h3>Usuarios y permisos</h3><p>Administra roles, bloqueos, contraseñas y cuentas.</p></div></div>
+                <div id="tabla-usuarios" class="tabla tarjeta cristal"></div>
+            </section>
+
+            <section id="seccion-configuracion" class="seccion">
+                <div class="encabezado-seccion"><div><h3>⚙️ Ajustes</h3><p>Personalidad, apariencia, seguridad, dispositivos y conexión móvil.</p></div></div>
+
+                <div class="ajustes-grid">
+                    <article class="tarjeta cristal">
+                        <h3>Apariencia de mi cuenta</h3>
+                        <div class="formulario-config">
+                            <label>Tema<select id="pref-tema"><option value="oscuro">Oscuro</option><option value="claro">Claro</option><option value="automatico">Automático</option></select></label>
+                            <label>Color principal<input id="pref-color-principal" type="color" value="#8067ff"></label>
+                            <label>Color del avatar<input id="pref-color-avatar" type="color" value="#217fb8"></label>
+                            <label>Emoji del avatar<input id="pref-avatar-emoji" maxlength="8" value="🐱"></label>
+                            <label>Transparencia de ventanas <output id="valor-transparencia">82%</output><input id="pref-transparencia" type="range" min="35" max="100" value="82"></label>
+                            <label>Desenfoque del cristal <output id="valor-desenfoque">14 px</output><input id="pref-desenfoque" type="range" min="0" max="40" value="14"></label>
+                            <label>Tamaño del texto <output id="valor-texto">100%</output><input id="pref-tamano-texto" type="range" min="80" max="135" value="100"></label>
+                            <label class="check"><input id="pref-compacto" type="checkbox"> Modo compacto</label>
+                            <label class="check"><input id="pref-animaciones" type="checkbox" checked> Animaciones</label>
+                            <label class="check"><input id="pref-leer" type="checkbox" checked> Leer respuestas del chat</label>
+                        </div>
+                        <button id="guardar-apariencia" class="boton-principal">Guardar apariencia</button>
+                    </article>
+
+                    <article class="tarjeta cristal tarjeta-autonomia-beta">
+                        <div class="cabecera-autonomia-ajuste">
+                            <div>
+                                <h3>Libre albedrío <span class="chip-beta">FASE BETA</span></h3>
+                                <p class="texto-suave">Modo autónomo por voz: Zeta escucha continuamente, responde en voz alta y puede iniciar una conversación sin que escribas primero.</p>
+                            </div>
+                            <label class="interruptor-autonomia" title="Activar o desactivar el modo autónomo">
+                                <input id="interruptor-autonomia-beta" type="checkbox" role="switch" aria-label="Modo Libre albedrío beta">
+                                <span class="deslizador-autonomia"></span>
+                            </label>
+                        </div>
+                        <div id="autonomia-compatibilidad" class="autonomia-compatibilidad">
+                            <strong>Privacidad y funcionamiento</strong>
+                            <p>Al activarlo, el navegador solicitará permiso para usar el micrófono. Mientras esté activo, el chat solo aceptará mensajes hablados. El micrófono se pausa brevemente cuando Zeta habla para evitar que se escuche a sí misma.</p>
+                            <p><b>No es conciencia ni libre albedrío real:</b> es una experiencia automática que usa el historial y la memoria de tu cuenta para decidir cuándo iniciar una frase.</p>
+                            <small>Se desactiva al cerrar o recargar la página. Mantén esta pestaña abierta para que siga escuchando. Según el navegador, el reconocimiento de voz puede usar un servicio externo del propio navegador.</small>
+                        </div>
+                        <div id="autonomia-estado-ajuste" class="estado-autonomia-ajuste">Desactivado</div>
+                    </article>
+
+                    <article class="tarjeta cristal solo-admin">
+                        <h3>Personalidad de la IA</h3>
+                        <p class="texto-suave">La honestidad siempre permanece activa. Los controles cambian el tono, no los hechos.</p>
+                        <div class="formulario-config">
+                            <label>Nombre del asistente<input id="cfg-nombre"></label>
+                            <label>Modelo de Ollama<input id="cfg-modelo"></label>
+                            <label class="check campo-ancho"><input id="cfg-respuestas-directas" type="checkbox" checked> Responder solo lo necesario para la pregunta, sin saludos ni frases adicionales</label>
+                            <label>Robot ↔ Humana <output id="valor-humanidad">65%</output><input id="cfg-humanidad" type="range" min="0" max="100" value="65"></label>
+                            <label>Emoción <output id="valor-emocion">45%</output><input id="cfg-emocion" type="range" min="0" max="100" value="45"></label>
+                            <label>Nivel de detalle <output id="valor-detalle">45%</output><input id="cfg-detalle" type="range" min="0" max="100" value="45"></label>
+                            <label>Creatividad <output id="valor-creatividad">35%</output><input id="cfg-creatividad" type="range" min="0" max="100" value="35"></label>
+                            <label>Humor <output id="valor-humor">20%</output><input id="cfg-humor" type="range" min="0" max="100" value="20"></label>
+                            <label class="campo-ancho">Indicaciones adicionales<textarea id="cfg-personalidad-extra" rows="3" placeholder="Ejemplo: usa modismos chilenos suaves, sin exagerar."></textarea></label>
+                        </div>
+                        <div id="vista-estilo-ia" class="vista-estilo">Estilo equilibrado: natural, cordial y honesto.</div>
+                    </article>
+
+                    <article class="tarjeta cristal solo-admin">
+                        <h3>Cámara, reconocimiento y alertas</h3>
+                        <div class="formulario-config">
+                            <label>Índice de cámara<input id="cfg-camara" type="number" min="0"></label>
+                            <label>FPS de cámara<input id="cfg-fps" type="number" min="5" max="60"></label>
+                            <label>Analizar cada fotogramas<input id="cfg-analisis" type="number" min="1" max="60"></label>
+                            <label>Umbral de reconocimiento<input id="cfg-reconocimiento" type="number" min="0.1" max="0.9" step="0.01"></label>
+                            <label>Alerta CPU %<input id="cfg-alerta-cpu" type="number" min="10" max="100"></label>
+                            <label>Alerta RAM %<input id="cfg-alerta-ram" type="number" min="10" max="100"></label>
+                            <label class="check"><input id="cfg-registro" type="checkbox"> Permitir registro público</label>
+                            <label class="check"><input id="cfg-un-cuenta-dispositivo" type="checkbox" checked> Permitir crear solo una cuenta por dispositivo</label>
+                            <label>Control remoto FPS<input id="cfg-remoto-fps" type="number" min="2" max="12"></label>
+                            <label>Calidad remota %<input id="cfg-remoto-calidad" type="number" min="35" max="85"></label>
+                            <label>Duración remota máxima<input id="cfg-remoto-duracion" type="number" min="2" max="30"></label>
+                        </div>
+                        <button id="guardar-configuracion-admin" class="boton-principal">Guardar ajustes del sistema</button>
+                    </article>
+
+                    <article class="tarjeta cristal">
+                        <h3>Conexión desde el teléfono</h3>
+                        <p>Conecta el teléfono al mismo WiFi y abre esta dirección:</p>
+                        <div class="direccion-movil"><code id="url-telefono">Cargando…</code><button id="copiar-url-telefono" class="boton-secundario">Copiar</button></div>
+                        <small class="texto-suave">No abras puertos del router. Esta dirección está pensada para tu red privada.</small>
+                    </article>
+
+                    <article class="tarjeta cristal">
+                        <h3>Seguridad de mi cuenta</h3>
+                        <form id="form-cambiar-contrasena" class="formulario-config">
+                            <label>Contraseña actual<input id="clave-actual" type="password" required></label>
+                            <label>Nueva contraseña<input id="clave-nueva" type="password" minlength="8" required></label>
+                            <button class="boton-principal">Cambiar contraseña</button>
+                        </form>
+                        <div class="acciones-seguridad">
+                            <button id="cerrar-otras-sesiones" class="boton-secundario">Cerrar otras sesiones</button>
+                            <button id="volver-registrar-rostro" class="boton-secundario">Reemplazar mis 12 fotos</button>
+                            <button id="eliminar-mi-cuenta" class="boton-peligro">Eliminar mi cuenta</button>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section id="seccion-notificaciones" class="seccion solo-admin">
+                <div class="encabezado-seccion"><div><h3>Notificaciones</h3><p>Rostros desconocidos y alertas del sistema.</p></div><button id="marcar-notificaciones" class="boton-secundario">Marcar todas leídas</button></div>
+                <div id="lista-notificaciones" class="lista-tarjetas"></div>
+            </section>
+
+            <section id="seccion-perfil" class="seccion">
+                <div class="perfil-panel tarjeta cristal">
+                    <div id="perfil-iniciales" class="perfil-grande">JQ</div>
+                    <h3 id="perfil-nombre">José</h3><p id="perfil-usuario">@usuario</p><span id="perfil-rol" class="chip">usuario</span>
+                    <form id="form-perfil"><input id="perfil-nuevo-nombre" placeholder="Nombre visible"><button class="boton-principal">Actualizar nombre</button></form>
+                    <button id="ir-ajustes-perfil" class="boton-secundario">Abrir ajustes de cuenta</button>
+                    <button id="cerrar-sesion" class="boton-peligro">Cerrar sesión</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
